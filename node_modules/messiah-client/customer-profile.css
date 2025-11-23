@@ -1,0 +1,58 @@
+/* Responsive styles for customer Profile page */
+:root { --pf-accent: var(--ck-accent, #E9C46A); --pf-dark:#3d281f; --pf-bg: var(--ck-bg, #FAF3E0); --pf-card:#f7e3b5; }
+.profile-wrapper { max-width: 980px; margin: 0 auto; padding: 70px 10px 16px; }
+.profile-grid { display: grid; grid-template-columns: 260px 1fr; gap: 16px; }
+.profile-aside .avatar { width: 56px; height: 56px; border-radius: 50%; background: #f3f4f6; display: grid; place-items: center; }
+.profile-tabs { display: flex; flex-direction: column; gap: 6px; }
+
+/* Themed cards */
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; }
+.pf-card { background: var(--pf-card); border-radius: 20px; box-shadow: 0 2px 6px rgba(0,0,0,.12); padding: 14px; }
+.pf-title { font-weight: 800; letter-spacing:.4px; font-size: 1.05rem; margin: 2px 0 10px; color: var(--pf-dark); }
+.pf-sub { font-size: .72rem; color: #57483b; opacity:.9; margin: -6px 0 10px; }
+.pf-section { display: grid; gap: 10px; }
+
+/* Orders list */
+.order-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 10px; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.order-id { font-weight: 800; color: var(--pf-dark); }
+.order-date { font-size: 12px; color: #6b7280; }
+.order-total { text-align: right; font-weight: 800; }
+.order-status { font-size: 12px; color: #6b7280; text-align: right; }
+.pf-status { display:inline-flex; align-items:center; gap:6px; font-weight:800; font-size:.68rem; padding:4px 8px; border-radius:999px; }
+.pf-status.pending { background: #fff3cd; color:#7a5a00; }
+.pf-status.processing { background:#dbeafe; color:#1e40af; }
+.pf-status.ready { background:#dcfce7; color:#166534; }
+.pf-status.out { background:#fee2e2; color:#991b1b; }
+.pf-status.delivered { background:#e9d5ff; color:#6d28d9; }
+
+/* Pills reuse */
+.category-pill { border-radius: 999px; border: 1px solid #e5e7eb; padding: 8px 12px; background:#f9fafb; cursor:pointer; transition: box-shadow .2s, transform .1s; }
+.category-pill:hover{ box-shadow:0 1px 3px rgba(0,0,0,.15); }
+.category-pill:active{ transform:scale(.98); }
+.category-pill.active { background: #fff7e0; border-color: #d1b464; color: #6f5311; }
+
+/* Forms */
+.pf-form { display:grid; gap:10px; }
+.pf-field { display:grid; gap:6px; }
+.pf-label { font-size:.78rem; font-weight:800; color: var(--pf-dark); letter-spacing:.3px; }
+.pf-input, .pf-input[type="text"], .pf-input[type="password"], .pf-input[type="email"] { width:100%; padding:10px 12px; border:1px solid #d6c8a6; background:#fff; border-radius:14px; font-size:.85rem; transition:border-color .25s, box-shadow .25s; }
+.pf-input:focus { outline:none; border-color: var(--pf-accent); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--pf-accent); }
+
+/* Buttons */
+.btn-pri { background: #d1b464; color: #111; border: none; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-weight:800; letter-spacing:.3px; box-shadow:0 2px 4px rgba(0,0,0,.15); }
+.btn-pri:disabled { opacity: .6; cursor: not-allowed; }
+.btn-pri:active{ transform:translateY(1px); }
+.btn-sec { background:#fff; color:#3d281f; border:1px solid #e5e7eb; padding:8px 12px; border-radius:10px; cursor:pointer; }
+.btn-sec:active{ transform:translateY(1px); }
+
+/* Mobile */
+@media (max-width: 860px){
+  .profile-grid { grid-template-columns: 1fr; }
+  .profile-aside { order: 1; }
+  .profile-main { order: 2; }
+  .profile-tabs { flex-direction: row; gap: 8px; flex-wrap: wrap; }
+}
+@media (max-width: 480px){
+  .order-row { grid-template-columns: 1fr; }
+  .order-total, .order-status { text-align: left; }
+}

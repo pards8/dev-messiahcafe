@@ -1,0 +1,12 @@
+{
+  "watch": [
+    "src"
+  ],
+  "ext": "js,json,mjs,cjs",
+  "ignore": [
+    "../client/**",
+    "node_modules/**",
+    "*.log",
+    ".env"
+  ]
+}

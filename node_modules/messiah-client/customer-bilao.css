@@ -1,0 +1,132 @@
+/* Customer Bilao styles */
+.bilao-section-title { font-weight: 800; margin: 8px 0 12px; }
+
+.bilao-custom-card {
+	border: 2px dashed #d1b464;
+	background: #fffef7;
+}
+.bilao-custom-card .menu-item-body { padding: 14px; }
+
+.bilao-capacity-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 8px;
+	border-radius: 999px;
+	background: #f3f4f6;
+	color: #374151;
+	font-size: 12px;
+	font-weight: 600;
+}
+.bilao-capacity-badge .dot {
+	width: 8px; height: 8px; border-radius: 50%; background: #d1b464;
+}
+
+.ck-modal.bilao-modal { padding: 24px 16px; align-items: center; }
+.bilao-modal-dialog { max-width: 820px; width: min(96vw, 820px); max-height: calc(100vh - 48px); min-height: 500px; display:flex; flex-direction:column; gap:16px; padding:20px 24px; border-radius:24px; overflow:hidden; }
+.bilao-modal-head {
+	display: flex; align-items: center; justify-content: space-between;
+	padding-bottom: 12px;
+	border-bottom: 1px solid #f1f1f1;
+	flex-shrink: 0;
+}
+.bilao-modal-head .title { font-size: 18px; font-weight: 800; }
+.bilao-modal-head .close { background: none; border: 0; font-size: 24px; cursor: pointer; padding: 4px; line-height: 1; }
+
+.bilao-modal-body {
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	overflow-y: auto;
+	padding-right: 4px;
+}
+
+.bilao-modal-toolbar {
+	display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+	margin-bottom: 12px;
+	flex-shrink: 0;
+}
+
+/* Size pills */
+.size-pills { display:flex; gap:8px; align-items:center; flex-wrap:wrap; flex: 1; min-width: 0; }
+.size-pill { display:flex; align-items:center; gap:6px; padding:8px 12px; border:1px solid #e5e7eb; background:#fff; color:#111827; border-radius:999px; cursor:pointer; font-weight:700; font-size: 0.9rem; }
+.size-pill .hint { font-size:11px; color:#6b7280; font-weight:600; }
+.size-pill.active { background:#fff8e6; border-color:#f7e3b5; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #f7e3b588; }
+.btn-clear { padding:8px 14px; font-weight: 600; font-size: 0.9rem; white-space: nowrap; flex-shrink: 0; }
+
+/* Progress bar below toolbar */
+.bilao-progress { height:8px; background:#f3f4f6; border-radius:999px; overflow:hidden; margin: 0 0 12px; flex-shrink: 0; }
+.bilao-progress .bar { height:100%; background:#d1b464; width:0%; transition: width .25s ease; }
+.bilao-search {
+	display: flex; align-items: center; gap: 8px;
+	background: #fff; border: 1px solid #e5e7eb; border-radius: 999px; padding: 8px 12px;
+	flex-shrink: 0;
+}
+.bilao-search input { border: 0; outline: none; flex: 1; font-size: 0.9rem; }
+
+.bilao-items-grid {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 12px;
+	padding-bottom: 4px;
+}
+.bilao-item-card { display: flex; gap: 12px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; align-items: center; }
+.bilao-item-card .info { flex: 1; min-width: 0; }
+.bilao-item-card .name { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+.bilao-item-card .price { color: #6b7280; font-size: 0.85rem; }
+
+.add-btn { display:inline-flex; align-items:center; justify-content:center; gap:4px; padding: 6px 10px; font-weight: 600; font-size: 0.8rem; min-width: 70px; flex-shrink: 0; }
+.add-btn.active { background:#e8f5e9; border-color:#c8e6c9; color:#166534; }
+.add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.bilao-selected-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f1f1f1; }
+.bilao-chip { background: #f3f4f6; color: #111827; border-radius: 999px; padding: 6px 10px; font-size: 0.85rem; font-weight: 600; }
+
+.bilao-modal-footer {
+	display: flex; align-items: center; justify-content: space-between; gap: 12px;
+	padding: 16px 0 4px; border-top: 1px solid #e5e7eb; background:#fff;
+	flex-shrink: 0;
+}
+.bilao-total { font-weight: 700; font-size: 0.95rem; flex: 1; min-width: 0; }
+.bilao-total-breakdown { color: #6b7280; font-size: 0.75rem; font-weight: 500; white-space: nowrap; }
+.bilao-footer-actions { display:flex; gap:10px; flex-shrink: 0; }
+
+.btn-pri { background: #d1b464; color: #111; border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 0.95rem; min-width: 140px; white-space: nowrap; transition: all 0.2s; }
+.btn-pri:hover:not(:disabled) { background: #c4a357; transform: translateY(-1px); }
+.btn-pri:active:not(:disabled) { transform: translateY(0); }
+.btn-sec { background: #f3f4f6; color: #111; border: 1px solid #e5e7eb; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 0.95rem; min-width: 120px; transition: all 0.2s; }
+.btn-sec:hover:not(:disabled) { background: #e5e7eb; }
+.btn-pri:disabled, .btn-sec:disabled { opacity: .6; cursor: not-allowed; }
+
+@media (max-width: 768px) {
+	.ck-modal.bilao-modal { padding: 0; align-items: flex-end; }
+	.bilao-modal-dialog { width: 100%; max-width:none; border-radius:24px 24px 0 0; height: min(94vh, 700px); max-height: 94vh; min-height: 500px; padding: 16px 18px; gap: 14px; }
+	.bilao-modal-head { padding: 0 0 12px; margin: 0; border-bottom: 1px solid #f1f1f1; }
+	.bilao-modal-head .title { font-size: 1.1rem; }
+	.bilao-modal-head .close { font-size: 28px; }
+	.bilao-modal-body { padding: 0 2px 8px; gap: 12px; }
+	.bilao-modal-toolbar { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 10px; }
+	.bilao-capacity-badge { align-self: flex-start; }
+	.size-pills { overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; flex: none; width: 100%; }
+	.size-pills::-webkit-scrollbar { height: 4px; }
+	.size-pills::-webkit-scrollbar-thumb { background: #d1b464; border-radius: 2px; }
+	.size-pill { flex: 0 0 auto; padding: 10px 14px; font-size: 0.85rem; }
+	.btn-clear { width: 100%; justify-content: center; padding: 10px 14px; align-self: stretch; }
+	.bilao-search { width: 100%; padding: 10px 14px; }
+	.bilao-search input { font-size: 0.95rem; }
+	.bilao-items-grid { grid-template-columns: 1fr; gap: 14px; }
+	.bilao-item-card { flex-direction: row; padding: 14px; gap: 12px; border-radius: 14px; align-items: center; }
+	.bilao-item-card .info { flex: 1; min-width: 0; }
+	.bilao-item-card .name { font-size: 0.95rem; margin-bottom: 4px; }
+	.bilao-item-card .price { font-size: 0.85rem; }
+	.add-btn { flex-shrink: 0; padding: 8px 12px; font-weight: 600; font-size: 0.85rem; min-width: 75px; }
+	.bilao-selected-row { margin-top: 10px; padding-top: 10px; }
+	.bilao-modal-footer { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0 8px; position: sticky; bottom: 0; z-index: 10; }
+	.bilao-total { font-size: 0.85rem; font-weight: 700; flex: 1; min-width: 0; line-height: 1.3; }
+	.bilao-total-breakdown { font-size: 0.7rem; display: block; margin-top: 2px; }
+	.bilao-footer-actions { display: flex; flex-shrink: 0; }
+	.bilao-footer-actions .btn-pri { text-align:center; padding: 12px 20px; font-size: 0.95rem; min-width: 140px; white-space: nowrap; }
+}

@@ -1,0 +1,76 @@
+/* Container & entrance */
+.addr-form{--addr-accent:#E9C46A;--addr-bg:#fff;--addr-border:#d8d8d8;--addr-radius:22px;display:flex;flex-direction:column;gap:20px;margin:8px 0;padding:12px 14px 18px;background:linear-gradient(135deg,#ffffff,#f9f8f3);border:1px solid #ece9df;border-radius:var(--addr-radius);position:relative;overflow:hidden;animation:addrFade .45s ease both;}
+.addr-form:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 15%, #ffe9b9 0%, transparent 60%);opacity:.4;pointer-events:none;}
+.addr-animate{opacity:0;animation:addrFade .5s .05s ease forwards;}
+@keyframes addrFade{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* Header */
+.addr-header{display:flex;flex-direction:column;gap:4px;}
+.addr-title{margin:0;font-size:.95rem;font-weight:800;letter-spacing:.5px;background:linear-gradient(90deg,#3d281f,#8b5e35);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.addr-sub{margin:0;font-size:.6rem;color:#555;letter-spacing:.3px;}
+
+/* Map */
+.addr-map-wrapper{position:relative;border:2px solid #e5dac7;border-radius:20px;overflow:hidden;box-shadow:0 4px 14px -3px rgba(0,0,0,.18);background:#faf7f2;animation:mapIn .6s .1s ease both;}
+@keyframes mapIn{from{opacity:0;transform:scale(.96);}to{opacity:1;transform:scale(1);}}
+.addr-map{height:100%;width:100%;filter:saturate(1.05) contrast(1.03);}
+.addr-map-wrapper:after{content:"Tap to place pin";position:absolute;bottom:8px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:.55rem;padding:4px 8px;border-radius:12px;letter-spacing:.5px;font-weight:600;pointer-events:none;}
+.addr-loading{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:6px 12px;border-radius:30px;font-size:.65rem;font-weight:600;box-shadow:0 2px 4px rgba(0,0,0,.25);animation:pulse 1s infinite alternate;}
+@keyframes pulse{from{opacity:.55;}to{opacity:1;}}
+
+/* Fields */
+.addr-fields-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;}
+.addr-field{display:flex;flex-direction:column;gap:5px;position:relative;opacity:0;transform:translateY(6px);animation:stagger .6s ease forwards;}
+.addr-field:nth-child(1){animation-delay:.05s}
+.addr-field:nth-child(2){animation-delay:.09s}
+.addr-field:nth-child(3){animation-delay:.13s}
+.addr-field:nth-child(4){animation-delay:.17s}
+.addr-field:nth-child(5){animation-delay:.21s}
+.addr-field:nth-child(6){animation-delay:.25s}
+@keyframes stagger{to{opacity:1;transform:translateY(0);}}
+.addr-field label{font-size:.6rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#3d281f;}
+.addr-field input{border:1px solid var(--addr-border);border-radius:14px;padding:11px 13px;font-size:.75rem;outline:none;background:#fff;transition:border-color .25s, box-shadow .25s, background .3s;}
+.addr-field input:focus{border-color:var(--addr-accent);box-shadow:0 0 0 3px #e9c46a55;background:#fffef7;}
+.addr-field input::placeholder{color:#999;}
+
+/* Actions */
+.addr-actions{display:flex;justify-content:flex-end;padding-top:4px;}
+.addr-save-btn{background:linear-gradient(135deg,#3d281f,#6a4a31);color:#fff;border:none;padding:12px 24px;border-radius:16px;font-weight:800;letter-spacing:.6px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);font-size:.7rem;display:inline-flex;align-items:center;gap:6px;position:relative;overflow:hidden;}
+.addr-save-btn:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.35),transparent 60%);opacity:0;transition:opacity .4s;}
+.addr-save-btn:hover:before{opacity:1;}
+.addr-save-btn:active{transform:translateY(2px);}
+.addr-save-btn:disabled{opacity:.55;cursor:not-allowed;}
+
+/* Error */
+.addr-error{background:#ffe0e0;color:#831111;padding:10px 14px;border-radius:14px;font-size:.65rem;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.15);}
+
+/* Utility */
+.addr-stagger .addr-field{will-change:transform,opacity;}
+
+/* Scroll for small heights */
+@media (max-height:620px){
+  .addr-form{max-height:560px;overflow:auto;}
+}
+
+@media (min-width:700px){
+  .addr-fields-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}
+}
+
+/* Custom marker styles for routing */
+.cafe-marker {
+  filter: hue-rotate(0deg) saturate(1.5) brightness(0.9);
+}
+
+.customer-marker {
+  filter: hue-rotate(200deg) saturate(1.5) brightness(1.1);
+}
+
+/* Leaflet Routing Machine styles override */
+.leaflet-routing-container {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.leaflet-routing-alt {
+  display: none;
+}

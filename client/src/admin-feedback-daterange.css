@@ -1,0 +1,205 @@
+/* Date Range Picker Override for Admin Feedback Page */
+/* Matches system colors: gold (#E9C46A), brown (#3d281f), cream (#FAF3E0) */
+
+.fb-daterange-picker {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1000;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+/* Override react-date-range default styles */
+.fb-daterange-picker .rdr-Calendar {
+  width: 100%;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, Noto Sans, sans-serif;
+}
+
+.fb-daterange-picker .rdr-Month {
+  padding: 12px;
+}
+
+.fb-daterange-picker .rdr-MonthAndYearWrapper {
+  background: #FAF3E0;
+  padding: 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.fb-daterange-picker .rdr-MonthAndYearPickers {
+  color: #3d281f;
+  font-weight: 600;
+}
+
+.fb-daterange-picker .rdr-MonthAndYearPickers select {
+  color: #3d281f;
+  background: transparent;
+  border: 1px solid #d0a95a;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fb-daterange-picker .rdr-MonthAndYearPickers select:hover {
+  background: rgba(233, 196, 106, 0.1);
+}
+
+.fb-daterange-picker .rdr-NextPrevButton {
+  background: transparent;
+  border: 1px solid #d0a95a;
+  border-radius: 6px;
+  color: #3d281f;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fb-daterange-picker .rdr-NextPrevButton:hover {
+  background: rgba(233, 196, 106, 0.2);
+  border-color: #E9C46A;
+}
+
+.fb-daterange-picker .rdr-WeekDays {
+  padding: 8px 12px;
+  background: #FAF3E0;
+}
+
+.fb-daterange-picker .rdr-WeekDay {
+  color: #3d281f;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.fb-daterange-picker .rdr-Day {
+  color: #3d281f;
+  font-weight: 500;
+}
+
+.fb-daterange-picker .rdr-Day:hover {
+  background: rgba(233, 196, 106, 0.2) !important;
+}
+
+.fb-daterange-picker .rdr-Day.rdr-DayPassive {
+  color: #9ca3af;
+}
+
+.fb-daterange-picker .rdr-Day.rdr-DayToday .rdr-DayNumber span:after {
+  background: #E9C46A;
+}
+
+.fb-daterange-picker .rdr-Day.rdr-DayToday .rdr-DayNumber span {
+  color: #3d281f;
+  font-weight: 700;
+}
+
+/* Selected start/end dates */
+.fb-daterange-picker .rdr-Day.rdr-DayStart,
+.fb-daterange-picker .rdr-Day.rdr-DayEnd {
+  background: #E9C46A !important;
+  color: #3d281f !important;
+  font-weight: 700;
+}
+
+.fb-daterange-picker .rdr-Day.rdr-DayStart .rdr-DayNumber span,
+.fb-daterange-picker .rdr-Day.rdr-DayEnd .rdr-DayNumber span {
+  color: #3d281f !important;
+}
+
+/* In-range dates */
+.fb-daterange-picker .rdr-Day.rdr-DayInRange {
+  background: rgba(233, 196, 106, 0.15) !important;
+  color: #3d281f;
+}
+
+.fb-daterange-picker .rdr-Day.rdr-DayInRange .rdr-DayNumber span {
+  color: #3d281f;
+}
+
+/* Hover state for in-range */
+.fb-daterange-picker .rdr-Day.rdr-DayInRange:hover {
+  background: rgba(233, 196, 106, 0.25) !important;
+}
+
+/* Disabled dates */
+.fb-daterange-picker .rdr-Day.rdr-DayDisabled {
+  color: #d1d5db;
+  cursor: not-allowed;
+}
+
+/* Day number styling */
+.fb-daterange-picker .rdr-DayNumber span {
+  color: inherit;
+}
+
+/* Month navigation */
+.fb-daterange-picker .rdr-MonthAndYearWrapper button {
+  color: #3d281f;
+}
+
+.fb-daterange-picker .rdr-MonthAndYearWrapper button:hover {
+  background: rgba(233, 196, 106, 0.2);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .fb-daterange-picker {
+    right: auto;
+    left: 0;
+    max-width: calc(100vw - 32px);
+  }
+  
+  .fb-daterange-picker .rdr-Calendar {
+    width: 100%;
+  }
+  
+  .fb-daterange-picker .rdr-Month {
+    padding: 8px;
+  }
+}
+
+/* Loading spinner */
+.spinner-border {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  vertical-align: text-bottom;
+  border: 0.15em solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spinner-border 0.75s linear infinite;
+}
+
+@keyframes spinner-border {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner-border-sm {
+  width: 1rem;
+  height: 1rem;
+  border-width: 0.15em;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
