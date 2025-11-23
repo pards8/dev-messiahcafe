@@ -516,9 +516,11 @@ export default function Cart(){
                 </div>
               )}
             </div>
-            <div className="small" style={{fontWeight:600,color: (!/^\d{13}$/.test(gcashRef.trim()) || !gcashProofUrl) ? '#b91c1c':'#15803d'}}>
-              {(!/^\d{13}$/.test(gcashRef.trim()) || !gcashProofUrl) ? 'GCash reference & screenshot required before ordering.' : 'GCash verification complete.'}
-            </div>
+            {(!/^\d{13}$/.test(gcashRef.trim()) || !gcashProofUrl) && (
+              <div className="small" style={{fontWeight:600,color: '#b91c1c'}}>
+                GCash reference & screenshot required before ordering.
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -534,7 +536,7 @@ export default function Cart(){
           <span className="ck-total-caret"><i className="bi bi-chevron-up"></i></span>
         </div>
         <button
-          disabled={!cart.length||placing || (payment==='gcash' && (!/^\d{9}$/.test(gcashRef.trim()) || !gcashProofUrl))}
+          disabled={!cart.length||placing || (payment==='gcash' && (!/^\d{13}$/.test(gcashRef.trim()) || !gcashProofUrl))}
           onClick={placeOrder}
           className="ck-order-btn"
           title={payment==='gcash' && (!/^\d{13}$/.test(gcashRef.trim()) || !gcashProofUrl) ? 'Provide GCash reference & screenshot first' : 'Place order'}
