@@ -57,10 +57,13 @@ const verifyGitHubSignature = (req, res, next) => {
 // Use raw body middleware to capture body for signature verification
 router.post('/github', express.raw({ type: 'application/json' }), (req, res, next) => {
   // Store raw body for signature verification
-  req.rawBody = req.body ? req.body.toString('utf8') : '';
+  // req.body will be a Buffer when express.raw() is used BEFORE express.json()
+  req.rawBody = Buffer.isBuffer(req.body) 
+    ? req.body.toString('utf8') 
+    : (typeof req.body === 'string' ? req.body : JSON.stringify(req.body));
   
   // Debug logging
-  console.log('Webhook received - Body type:', typeof req.body);
+  console.log('Webhook received - Body type:', typeof req.body, 'Is Buffer:', Buffer.isBuffer(req.body));
   console.log('Webhook received - Body length:', req.rawBody?.length || 0);
   console.log('Webhook received - First 100 chars:', req.rawBody?.substring(0, 100) || 'empty');
   

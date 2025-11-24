@@ -60,6 +60,11 @@ if (isDev) {
     credentials: true
   }));
 }
+
+// Webhook routes MUST be before express.json() to get raw body for signature verification
+app.use('/api/webhooks', webhookRoutes);
+
+// Now apply JSON parsing for all other routes
 app.use(express.json());
 app.use(morgan('dev'));
 // Static uploads folder removed - now using Cloudinary for all image uploads
@@ -85,9 +90,6 @@ app.get('/api/health', (req, res) => res.json({
 	env: process.env.NODE_ENV || 'development',
 	geminiConfigured: !!process.env.GEMINI_API_KEY
 }));
-
-// Webhook routes (before other routes, needs JSON body parsing)
-app.use('/api/webhooks', webhookRoutes);
 
 // OAuth routes (no /api prefix)
 app.use(oauthRoutes);
