@@ -57,13 +57,25 @@ const verifyGitHubSignature = (req, res, next) => {
 // Use raw body middleware to capture body for signature verification
 router.post('/github', express.raw({ type: 'application/json' }), (req, res, next) => {
   // Store raw body for signature verification
-  req.rawBody = req.body.toString('utf8');
+  req.rawBody = req.body ? req.body.toString('utf8') : '';
+  
+  // Debug logging
+  console.log('Webhook received - Body type:', typeof req.body);
+  console.log('Webhook received - Body length:', req.rawBody?.length || 0);
+  console.log('Webhook received - First 100 chars:', req.rawBody?.substring(0, 100) || 'empty');
+  
   // Parse JSON for use in handler
   try {
+    if (!req.rawBody || req.rawBody.trim() === '') {
+      console.error('Webhook error: Empty request body');
+      return res.status(400).json({ error: 'Empty request body' });
+    }
     req.body = JSON.parse(req.rawBody);
     next();
   } catch (e) {
-    return res.status(400).json({ error: 'Invalid JSON payload' });
+    console.error('Webhook JSON parse error:', e.message);
+    console.error('Received body:', req.rawBody?.substring(0, 200));
+    return res.status(400).json({ error: 'Invalid JSON payload', details: e.message });
   }
 }, verifyGitHubSignature, async (req, res) => {
   try {
