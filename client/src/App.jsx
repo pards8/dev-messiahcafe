@@ -101,7 +101,7 @@ export default function App() {
   return (
     <>
       <Routes>
-      <Route path="/" element={<Navigate to="/menu" replace />} />
+      <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/register" element={<CustomerRegister />} />
       <Route path="/login" element={<CustomerLogin />} />
   <Route path="/menu" element={<Menu />} />

@@ -21,6 +21,7 @@ import geoRoutes from './routes/geo.js';
 import deliveriesRoutes from './routes/deliveries.js';
 import deliveryRidersRoutes from './routes/deliveryRiders.js';
 import uploadRoutes from './routes/upload.js';
+import webhookRoutes from './routes/webhooks.js';
 import session from 'express-session';
 import MongoStore from 'connect-mongo';
 import passport from 'passport';
@@ -84,6 +85,9 @@ app.get('/api/health', (req, res) => res.json({
 	env: process.env.NODE_ENV || 'development',
 	geminiConfigured: !!process.env.GEMINI_API_KEY
 }));
+
+// Webhook routes (before other routes, needs JSON body parsing)
+app.use('/api/webhooks', webhookRoutes);
 
 // OAuth routes (no /api prefix)
 app.use(oauthRoutes);
