@@ -83,7 +83,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 Add this to your Nginx configuration (`/etc/nginx/sites-available/messiah-web`):
 hdwahjdawhj
 ```nginx
-server {
+server {xsadwadwa
     listen 443 ssl http2;
     server_name your-domain.com;
 
