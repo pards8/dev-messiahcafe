@@ -263,11 +263,14 @@
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
   grid-auto-flow: row dense; /* allow items to backfill gaps */
 }
 
-.bento-item { min-height: 280px; }
+.bento-item { min-height: 280px; display: flex; flex-direction: column; }
+.bento-sales .refresh-in, .bento-cats .cat-split { flex: 1; display: flex; flex-direction: column; }
+.bento-cats .cat-chart-wrap { flex: 1; display: flex; flex-direction: column; }
+.bento-cats .refresh-in { flex: 1; }
 
 /* Layout: sales wide, cats medium, funnel short wide, feedback medium */
 .bento-sales { grid-column: 1 / span 7; }

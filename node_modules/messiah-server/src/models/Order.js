@@ -34,7 +34,7 @@ const orderSchema = new mongoose.Schema({
   // Human-friendly short order code for UI (e.g. MC-4a9061)
   orderId: { type: String, index: true },
   // GCash QA fields (optional but required when paymentMethod === 'gcash')
-  gcashRef: { type: String }, // 13-digit reference number
+  gcashRef: { type: String }, // 9-digit reference number
   gcashProofUrl: { type: String }, // Cloudinary URL or legacy /uploads/ path
   note: { type: String },
   status: { type: String, enum: ['Pending', 'Preparing', 'Ready', 'Out for Delivery', 'Delivered', 'Canceled'], default: 'Pending' },

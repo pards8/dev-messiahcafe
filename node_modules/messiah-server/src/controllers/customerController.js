@@ -1,5 +1,6 @@
 import User from '../models/User.js';
 import Settings from '../models/Settings.js';
+import Order from '../models/Order.js';
 import { sendPasswordChangeEmail } from '../utils/mailer.js';
 
 export const getCustomersCount = async (req, res) => {
@@ -213,13 +214,34 @@ export const changePassword = async (req, res) => {
   }
 }
 
-// Admin: Get all customers with their flagged status
+// Admin: Get all customers with their flagged status and order count
 export const getCustomersList = async (req, res) => {
   try {
     const customers = await User.find({ role: 'customer' })
       .select('name email phoneNumber isFlagged createdAt')
-      .sort({ createdAt: -1 });
-    res.json(customers);
+      .sort({ createdAt: -1 })
+      .lean();
+    
+    // Get order counts for each customer
+    const customerIds = customers.map(c => c._id);
+    const orderCounts = await Order.aggregate([
+      { $match: { customerId: { $in: customerIds } } },
+      { $group: { _id: '$customerId', count: { $sum: 1 } } }
+    ]);
+    
+    // Create a map of customerId -> order count
+    const orderCountMap = {};
+    orderCounts.forEach(item => {
+      orderCountMap[item._id.toString()] = item.count;
+    });
+    
+    // Add order count to each customer
+    const customersWithOrderCount = customers.map(customer => ({
+      ...customer,
+      orderCount: orderCountMap[customer._id.toString()] || 0
+    }));
+    
+    res.json(customersWithOrderCount);
   } catch (e) {
     res.status(500).json({ message: 'Failed to load customers' });
   }

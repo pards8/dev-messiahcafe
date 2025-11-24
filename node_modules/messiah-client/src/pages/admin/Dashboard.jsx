@@ -630,8 +630,8 @@ export default function Dashboard() {
           <div className="dash-card-header">
             <div className="fw-medium">Sales Over Time</div>
           </div>
-          <div className="mb-2 small text-muted">Sales trend for the selected period</div>
-          <div className="refresh-in" style={{ height: 260 }} key={`sales-${range}-${sales.labels.length}`}>
+          <div className="mb-3 small text-muted">Sales trend for the selected period</div>
+          <div className="refresh-in" style={{ height: 260, minHeight: 260 }} key={`sales-${range}-${sales.labels.length}`}>
             <ResponsiveLine
               data={salesLineData}
               margin={{ top: 20, right: 20, bottom: 40, left: 48 }}
@@ -684,7 +684,7 @@ export default function Dashboard() {
           </div>
           <div className="cat-split">
             <div className="cat-chart-wrap">
-              <div className="refresh-in" style={{ height: 260, minHeight: 260, marginTop: '16px' }} key={`cats-${range}-${categories.labels.length}`}>
+              <div className="refresh-in" style={{ height: 260, minHeight: 260 }} key={`cats-${range}-${categories.labels.length}`}>
                 <ResponsiveBar
                   data={categoriesBarData}
                   keys={['value']}

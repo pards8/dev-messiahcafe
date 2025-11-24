@@ -205,6 +205,7 @@ export default function CustomerList() {
                   <th className="cl-th-name">Name</th>
                   <th className="cl-th-email">Email</th>
                   <th className="cl-th-phone">Phone Number</th>
+                  <th className="cl-th-orders">Orders</th>
                   <th className="cl-th-status">Status</th>
                   <th className="cl-th-action">Action</th>
                 </tr>
@@ -237,6 +238,12 @@ export default function CustomerList() {
                         ) : (
                           <span className="cl-phone-text">N/A</span>
                         )}
+                      </td>
+                      <td className="cl-td-orders">
+                        <span className="cl-order-count">
+                          <i className="bi bi-cart-fill me-1"></i>
+                          {customer.orderCount || 0}
+                        </span>
                       </td>
                       <td className="cl-td-status">
                         {customer.isFlagged ? (

@@ -88,8 +88,7 @@ export default function Pos(){
   const [lastOrderId, setLastOrderId] = useState(null)
   const [placing, setPlacing] = useState(false)
   const [showBilaoBuilder, setShowBilaoBuilder] = useState(false)
-  const [builder, setBuilder] = useState({ size:'Large', picked:[], name:'Custom Boodle Fight' })
-  const [builderSearch, setBuilderSearch] = useState('')
+  const [builder, setBuilder] = useState({ size:'Large', picked:[] })
   const [pendingItem, setPendingItem] = useState(null)
   const [showItemModal, setShowItemModal] = useState(false)
 
@@ -219,8 +218,7 @@ export default function Pos(){
       ])
       setBilaoItems(Array.isArray(items)? items : [])
       setBilaoConfig(cfg||null)
-      setBuilder({ size:'Large', picked:[], name:'Custom Boodle Fight' })
-      setBuilderSearch('')
+      setBuilder({ size:'Large', picked:[] })
       setShowBilaoBuilder(true)
     }catch(e){ if (window.__APP_TOAST) window.__APP_TOAST({ title:'Failed', body:e?.message||'Failed to open builder', type:'danger' }) }
   }
@@ -232,7 +230,7 @@ export default function Pos(){
     setBuilder(b=>{
       const idx = b.picked.findIndex(p=> p.itemId===it._id)
       if (idx>=0){ const cp=[...b.picked]; cp.splice(idx,1); return {...b, picked:cp} }
-      if (maxItemsForSize!=null && b.picked.length>=maxItemsForSize){ return b }
+      // No max items limit - customers can add as many items as they want
       return { ...b, picked: [...b.picked, { itemId: it._id, name: it.name, quantity: 1 }] }
     })
   }
@@ -245,7 +243,7 @@ export default function Pos(){
       return
     }
     setCart(prev=> [...prev, {
-      name: `${builder.name} (${builder.size})`,
+      name: `Custom Boodle Fight (${builder.size})`,
       quantity: 1,
       price: builderPrice,
       unitAddonsTotal: 0,
@@ -477,45 +475,65 @@ export default function Pos(){
               <button className="modal-close" onClick={()=> setShowBilaoBuilder(false)} style={{fontSize:24, color:'#78350f'}}>&times;</button>
             </div>
             <div className="modal-body" style={{padding:'20px'}}>
-              {/* Header Section: Name, Size, Price */}
-              <div style={{display:'grid', gridTemplateColumns:'2fr 1fr 1fr', gap:12, marginBottom:16, paddingBottom:16, borderBottom:'1px solid #e5e7eb'}}>
-                <div>
-                  <label style={{display:'block', fontSize:12, fontWeight:600, color:'#374151', marginBottom:6}}>Name</label>
-                  <input 
-                    value={builder.name} 
-                    onChange={e=> setBuilder(b=> ({...b, name:e.target.value}))} 
-                    placeholder="Custom Boodle Fight"
-                    style={{
-                      width:'100%',
-                      padding:'8px 12px',
-                      border:'1px solid #d1d5db',
-                      borderRadius:6,
-                      fontSize:14
-                    }}
-                  />
-                </div>
-                <div>
-                  <label style={{display:'block', fontSize:12, fontWeight:600, color:'#374151', marginBottom:6}}>Size</label>
-                  <select 
-                    value={builder.size} 
-                    onChange={e=> setBuilder(b=> ({...b, size:e.target.value}))}
-                    style={{
-                      width:'100%',
-                      padding:'8px 12px',
-                      border:'1px solid #d1d5db',
-                      borderRadius:6,
-                      fontSize:14,
-                      background:'#fff'
-                    }}
-                  >
-                    <option>Large</option>
-                    <option>Extra Large</option>
-                  </select>
-                </div>
-                <div style={{display:'flex', alignItems:'flex-end'}}>
-                  <div style={{width:'100%', padding:'8px 12px', background:'#fef3c7', border:'1px solid #fbbf24', borderRadius:6, textAlign:'center'}}>
-                    <div style={{fontSize:11, fontWeight:600, color:'#78350f', marginBottom:2}}>Price</div>
-                    <div style={{fontSize:16, fontWeight:700, color:'#92400e'}}>₱{builderPrice.toFixed(2)}</div>
+              {/* Size Selection & Price */}
+              <div style={{marginBottom:20, paddingBottom:16, borderBottom:'1px solid #e5e7eb'}}>
+                <div style={{display:'flex', alignItems:'center', justifyContent:'space-between', gap:16}}>
+                  {/* Size Toggle Buttons */}
+                  <div style={{flex:1}}>
+                    <label style={{display:'block', fontSize:12, fontWeight:600, color:'#374151', marginBottom:8}}>Select Size</label>
+                    <div style={{display:'flex', gap:8}}>
+                      <button
+                        type="button"
+                        onClick={()=> setBuilder(b=> ({...b, size:'Large'}))}
+                        style={{
+                          flex:1,
+                          padding:'12px 16px',
+                          border:`2px solid ${builder.size === 'Large' ? '#fbbf24' : '#d1d5db'}`,
+                          borderRadius:8,
+                          background:builder.size === 'Large' ? '#fef3c7' : '#fff',
+                          color:builder.size === 'Large' ? '#78350f' : '#6b7280',
+                          fontSize:14,
+                          fontWeight:600,
+                          cursor:'pointer',
+                          transition:'all 0.2s',
+                          display:'flex',
+                          alignItems:'center',
+                          justifyContent:'center',
+                          gap:6
+                        }}
+                      >
+                        <i className="bi bi-check-circle-fill" style={{fontSize:16, opacity:builder.size === 'Large' ? 1 : 0}}></i>
+                        Large
+                      </button>
+                      <button
+                        type="button"
+                        onClick={()=> setBuilder(b=> ({...b, size:'Extra Large'}))}
+                        style={{
+                          flex:1,
+                          padding:'12px 16px',
+                          border:`2px solid ${builder.size === 'Extra Large' ? '#fbbf24' : '#d1d5db'}`,
+                          borderRadius:8,
+                          background:builder.size === 'Extra Large' ? '#fef3c7' : '#fff',
+                          color:builder.size === 'Extra Large' ? '#78350f' : '#6b7280',
+                          fontSize:14,
+                          fontWeight:600,
+                          cursor:'pointer',
+                          transition:'all 0.2s',
+                          display:'flex',
+                          alignItems:'center',
+                          justifyContent:'center',
+                          gap:6
+                        }}
+                      >
+                        <i className="bi bi-check-circle-fill" style={{fontSize:16, opacity:builder.size === 'Extra Large' ? 1 : 0}}></i>
+                        Extra Large
+                      </button>
+                    </div>
+                  </div>
+                  {/* Price Display */}
+                  <div style={{minWidth:120, padding:'12px 16px', background:'#fef3c7', border:'2px solid #fbbf24', borderRadius:8, textAlign:'center'}}>
+                    <div style={{fontSize:11, fontWeight:600, color:'#78350f', marginBottom:4}}>Price</div>
+                    <div style={{fontSize:18, fontWeight:800, color:'#92400e'}}>₱{builderPrice.toFixed(2)}</div>
                   </div>
                 </div>
               </div>
@@ -523,43 +541,29 @@ export default function Pos(){
               {/* Selected Items Summary */}
               {builder.picked.length > 0 && (
                 <div style={{marginBottom:16, padding:12, background:'#f0fdf4', border:'1px solid #86efac', borderRadius:8}}>
-                  <div style={{fontSize:12, fontWeight:600, color:'#166534', marginBottom:8}}>Selected Items ({builder.picked.length})</div>
+                  <div style={{fontSize:12, fontWeight:600, color:'#166534', marginBottom:8, display:'flex', alignItems:'center', gap:6}}>
+                    <i className="bi bi-check-circle-fill" style={{fontSize:14}}></i>
+                    Selected Items ({builder.picked.length})
+                  </div>
                   <div style={{display:'flex', flexWrap:'wrap', gap:6}}>
                     {builder.picked.map((p, idx) => (
                       <span key={idx} style={{padding:'4px 10px', background:'#fff', border:'1px solid #86efac', borderRadius:12, fontSize:12, color:'#166534', fontWeight:500}}>
-                        {p.quantity}x {p.name}
+                        {p.name}
                       </span>
                     ))}
                   </div>
                 </div>
               )}
 
-              {/* Search */}
-              <div style={{marginBottom:12, position:'relative'}}>
-                <i className="bi bi-search" style={{position:'absolute', left:12, top:'50%', transform:'translateY(-50%)', color:'#9ca3af', fontSize:14, zIndex:1}}></i>
-                <input
-                  type="text"
-                  placeholder="Search items..."
-                  value={builderSearch}
-                  onChange={e => setBuilderSearch(e.target.value)}
-                  style={{
-                    width:'100%',
-                    padding:'8px 12px 8px 36px',
-                    border:'1px solid #d1d5db',
-                    borderRadius:6,
-                    fontSize:14,
-                    background:'#fff'
-                  }}
-                />
-              </div>
-
               {/* Items List */}
-              <div style={{maxHeight:'320px', overflowY:'auto', border:'1px solid #e5e7eb', borderRadius:8, padding:8}}>
-                {bilaoItems.filter(it => {
-                  const q = builderSearch.trim().toLowerCase()
-                  if (!q) return true
-                  return (it.name || '').toLowerCase().includes(q) || (it.description || '').toLowerCase().includes(q)
-                }).map(it=>{
+              <div style={{marginBottom:12}}>
+                <div style={{fontSize:13, fontWeight:600, color:'#374151', marginBottom:8, display:'flex', alignItems:'center', gap:6}}>
+                  <i className="bi bi-list-ul" style={{fontSize:14, color:'#6b7280'}}></i>
+                  Available Items
+                </div>
+              </div>
+              <div style={{maxHeight:'320px', overflowY:'auto', border:'1px solid #e5e7eb', borderRadius:8, padding:8, background:'#f9fafb'}}>
+                {bilaoItems.map(it=>{
                   const active = builder.picked.some(p=> p.itemId===it._id)
                   const pickedItem = builder.picked.find(p=> p.itemId===it._id)
                   return (
@@ -601,71 +605,24 @@ export default function Pos(){
                           Add
                         </button>
                       ) : (
-                        <div style={{display:'flex', alignItems:'center', gap:8}}>
-                          <div style={{display:'flex', alignItems:'center', gap:4, background:'#fff', border:'1px solid #d1d5db', borderRadius:6, padding:'2px'}}>
-                            <button 
-                              className="btn btn-light" 
-                              onClick={()=> setPickQty(it._id, Math.max(1, (pickedItem?.quantity||1) - 1))}
-                              style={{
-                                width:28,
-                                height:28,
-                                padding:0,
-                                display:'flex',
-                                alignItems:'center',
-                                justifyContent:'center',
-                                border:'none',
-                                background:'transparent',
-                                cursor:'pointer',
-                                fontSize:16,
-                                fontWeight:700
-                              }}
-                            >
-                              −
-                            </button>
-                            <div style={{minWidth:32, textAlign:'center', fontSize:14, fontWeight:700, color:'#1f2937'}}>
-                              {pickedItem?.quantity||1}
-                            </div>
-                            <button 
-                              className="btn btn-light" 
-                              onClick={()=> setPickQty(it._id, (pickedItem?.quantity||1) + 1)}
-                              style={{
-                                width:28,
-                                height:28,
-                                padding:0,
-                                display:'flex',
-                                alignItems:'center',
-                                justifyContent:'center',
-                                border:'none',
-                                background:'transparent',
-                                cursor:'pointer',
-                                fontSize:16,
-                                fontWeight:700
-                              }}
-                            >
-                              +
-                            </button>
-                          </div>
-                          <button 
-                            className="btn-danger" 
-                            onClick={()=> togglePick(it)} 
-                            title="Remove"
-                            style={{
-                              width:32,
-                              height:32,
-                              padding:0,
-                              display:'flex',
-                              alignItems:'center',
-                              justifyContent:'center',
-                              border:'none',
-                              borderRadius:6,
-                              cursor:'pointer',
-                              background:'#fee2e2',
-                              color:'#dc2626'
-                            }}
-                          >
-                            <i className="bi bi-x-lg" style={{fontSize:14}}></i>
-                          </button>
-                        </div>
+                        <button 
+                          className="btn-danger" 
+                          onClick={()=> togglePick(it)} 
+                          title="Remove"
+                          style={{
+                            padding:'6px 16px',
+                            fontSize:13,
+                            fontWeight:600,
+                            border:'none',
+                            borderRadius:6,
+                            cursor:'pointer',
+                            whiteSpace:'nowrap',
+                            background:'#fee2e2',
+                            color:'#dc2626'
+                          }}
+                        >
+                          Remove
+                        </button>
                       )}
                     </div>
                   )
