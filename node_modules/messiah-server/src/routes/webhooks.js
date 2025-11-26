@@ -80,9 +80,11 @@ router.post('/github', express.raw({ type: 'application/json' }), (req, res, nex
     console.error('Received body:', req.rawBody?.substring(0, 200));
     return res.status(400).json({ error: 'Invalid JSON payload', details: e.message });
   }
-}, verifyGitHubSignature, async (req, res) => {
-  try {
-    const { ref, commits, repository } = req.body;
+}, verifyGitHubSignature, (req, res) => {
+  // Wrap async handler to ensure proper error handling
+  (async () => {
+    try {
+      const { ref, commits, repository } = req.body;
     
     // Only deploy on push to main/master branch
     const branch = ref ? ref.replace('refs/heads/', '') : '';
@@ -130,15 +132,23 @@ router.post('/github', express.raw({ type: 'application/json' }), (req, res, nex
         if (error.stderr) console.error('STDERR:', error.stderr);
       });
 
-  } catch (error) {
-    console.error('GitHub webhook error:', error);
-    // Still respond 200 to prevent GitHub from retrying
-    res.status(200).json({ 
-      received: true, 
-      error: 'Webhook received but processing failed',
-      message: error.message 
-    });
-  }
+    } catch (error) {
+      console.error('GitHub webhook error:', error);
+      // Still respond 200 to prevent GitHub from retrying
+      if (!res.headersSent) {
+        res.status(200).json({ 
+          received: true, 
+          error: 'Webhook received but processing failed',
+          message: error.message 
+        });
+      }
+    }
+  })().catch(err => {
+    console.error('Unhandled webhook error:', err);
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
 });
 
 // Health check for webhook endpoint
