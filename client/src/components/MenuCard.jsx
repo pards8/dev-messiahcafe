@@ -27,7 +27,6 @@ export default function MenuCard({ item, onToggleAvailability, onEdit, onDelete 
         )}
         <div className="meta">
           <div className={`price ${unavailable ? 'dimmed' : ''}`}>₱{Number(item.price).toFixed(2)}</div>
-          <span className="tag">{item.prepTime ? `${item.prepTime} min prep` : '5 min prep'}</span>
         </div>
       </div>
       <div className="actions">

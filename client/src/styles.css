@@ -50,8 +50,7 @@ a{color:var(--brand); text-decoration:none}
 .btn-raised:hover { transform: translateY(-1px); filter: brightness(1.02); box-shadow: 0 6px 14px rgba(0,0,0,.12); }
 
 /* Facebook button polish */
-.btn-facebook{ background:#1877F2; color:#fff; display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; border-radius:9999px; box-shadow: 0 2px 0 rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.08); }
-.btn-facebook:hover{ background:#166FE5; }
+/* Facebook button styles removed */
 
 /* OR divider */
 .or-divider{ position: relative; text-align:center; margin: 14px 0; color:#64748b; font-weight:700; }
@@ -740,8 +739,7 @@ a{color:var(--brand); text-decoration:none}
 .card{background:#fff; border:1px solid #e5e7eb; padding:var(--space-4); border-radius:var(--radius); margin-bottom:var(--space-4); box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .btn{background:var(--brand); color:#fff; border:none; padding:10px 14px; border-radius:8px; cursor:pointer}
 .btn:disabled{background:#9ca3af; cursor:not-allowed}
-.btn-facebook{background:#1877F2; color:#fff; display:inline-flex; align-items:center; gap:8px; border:none}
-.btn-facebook:hover{background:#166FE5}
+/* Facebook button styles removed */
 .form-control{width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px}
 .sidebar{width:240px; background:#0b1220; color:#fff; min-height:100vh; padding:var(--space-5); position:sticky; top:0}
 .sidebar a{display:block; color:#cbd5e1; padding:8px 0}

@@ -19,6 +19,7 @@ export default function Profile(){
   const [confirmState, setConfirmState] = useState({ open:false })
   const [notice,setNotice] = useState({ open:false, title:'', body:'' })
   const [passwordChangeConfirm, setPasswordChangeConfirm] = useState(null) // { currentPassword, newPassword, confirmPassword }
+  const [securityMsg, setSecurityMsg] = useState(null) // { type: 'error' | 'success', text: string }
 
   useEffect(()=>{
     let alive=true
@@ -190,8 +191,21 @@ export default function Profile(){
                   <label className="pf-label">Confirm New Password</label>
                   <input className="pf-input" type="password" id="confirm-password" />
                 </div>
+                {securityMsg && (
+                  <div
+                    style={{
+                      marginTop: 4,
+                      marginBottom: 8,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: securityMsg.type === 'success' ? '#15803d' : '#b91c1c'
+                    }}
+                  >
+                    {securityMsg.text}
+                  </div>
+                )}
                 <div>
-                  <button className="btn-pri" onClick={()=>{
+          <button className="btn-pri" onClick={()=>{
                     const currentPwdEl = document.getElementById('current-password');
                     const newPwdEl = document.getElementById('new-password');
                     const confirmPwdEl = document.getElementById('confirm-password');
@@ -199,20 +213,25 @@ export default function Profile(){
                     const currentPassword = currentPwdEl?.value || '';
                     const newPassword = newPwdEl?.value || '';
                     const confirmPassword = confirmPwdEl?.value || '';
+                    setSecurityMsg(null);
                     
                     if (!currentPassword) {
+                      setSecurityMsg({ type:'error', text:'Please enter your current password.' });
                       if (window.__APP_TOAST) window.__APP_TOAST({ title: 'Current password required', body: 'Please enter your current password.', type: 'warning' });
                       return;
                     }
                     if (!newPassword) {
+                      setSecurityMsg({ type:'error', text:'Please enter a new password.' });
                       if (window.__APP_TOAST) window.__APP_TOAST({ title: 'New password required', body: 'Please enter a new password.', type: 'warning' });
                       return;
                     }
                     if (newPassword.length < 6) {
+                      setSecurityMsg({ type:'error', text:'New password must be at least 6 characters.' });
                       if (window.__APP_TOAST) window.__APP_TOAST({ title: 'Password too short', body: 'New password must be at least 6 characters.', type: 'warning' });
                       return;
                     }
                     if (newPassword !== confirmPassword) {
+                      setSecurityMsg({ type:'error', text:'New password and confirmation must match.' });
                       if (window.__APP_TOAST) window.__APP_TOAST({ title: 'Passwords do not match', body: 'New password and confirmation must match.', type: 'warning' });
                       return;
                     }
@@ -246,6 +265,7 @@ export default function Profile(){
         cancelText="CANCEL"
         type="primary"
         size="sm"
+        compact
         onConfirm={async()=>{
           if (!passwordChangeConfirm) return;
           const { currentPassword, newPassword, confirmPassword } = passwordChangeConfirm;
@@ -266,9 +286,39 @@ export default function Profile(){
             if (newPwdEl) newPwdEl.value = '';
             if (confirmPwdEl) confirmPwdEl.value = '';
             
-            if (window.__APP_TOAST) window.__APP_TOAST({ title: 'Password Changed', body: 'Your password has been updated successfully. A confirmation email has been sent.', type: 'success' });
+            setSecurityMsg({ type:'success', text:'Your password has been updated successfully.' });
+            if (window.__APP_TOAST) {
+              window.__APP_TOAST({
+                title: 'Password changed',
+                body: 'Your password has been updated successfully. A confirmation email has been sent.',
+                type: 'success'
+              });
+            }
           } catch (e) {
-            if (window.__APP_TOAST) window.__APP_TOAST({ title: 'Password change failed', body: e.message || 'Could not change password. Please try again.', type: 'danger' });
+            const msg = e?.message || 'Could not change password. Please try again.';
+            let title = 'Password change failed';
+            if (msg.includes('Current password is incorrect')) {
+              title = 'Incorrect current password';
+              setSecurityMsg({ type:'error', text:'The current password you entered is incorrect.' });
+            } else if (msg.includes('New password and confirmation do not match')) {
+              title = 'Passwords do not match';
+              setSecurityMsg({ type:'error', text:'New password and confirmation do not match.' });
+            } else if (msg.includes('New password must be at least')) {
+              title = 'New password too short';
+              setSecurityMsg({ type:'error', text:'New password must be at least 6 characters.' });
+            } else if (msg.includes('New password must be different')) {
+              title = 'Use a different new password';
+              setSecurityMsg({ type:'error', text:'New password must be different from your current password.' });
+            } else {
+              setSecurityMsg({ type:'error', text: msg });
+            }
+            if (window.__APP_TOAST) {
+              window.__APP_TOAST({
+                title,
+                body: msg,
+                type: 'danger'
+              });
+            }
           }
         }}
         onCancel={()=> setPasswordChangeConfirm(null)}

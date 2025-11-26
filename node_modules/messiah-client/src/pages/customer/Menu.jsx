@@ -49,16 +49,15 @@ export default function Menu(){
   const addToCart=(it)=>{
     console.log('[cart] add requested', it._id, it.name)
     setCart(prev=>{
-      const idx = prev.findIndex(c=> c.productId===it._id)
-      let next
-      if(idx>=0){
-        console.log('[cart] increment quantity for existing', it._id)
-        next = [...prev]
-        next[idx] = { ...next[idx], quantity: next[idx].quantity + 1 }
-      } else {
-        console.log('[cart] push new item', it._id)
-  next = [...prev,{productId:it._id,name:it.name,price:it.price,description:it.description,quantity:1}]
-      }
+      // Always create a new cart entry so each one can have its own add-ons and quantity
+      const next = [...prev, {
+        productId: it._id,
+        name: it.name,
+        price: it.price,
+        description: it.description,
+        quantity: 1,
+        addons: [] // no add-ons by default; cashier/customer can customize per entry
+      }]
       try{ localStorage.setItem('cart',JSON.stringify(next)) }catch{/* ignore */}
       return next
     })
@@ -666,7 +665,7 @@ export default function Menu(){
                     <div className="ccp-addons-chips">
                       {normalizedAddons.map((ad, ai)=> (
                         <span key={ai} className="ccp-addon-chip">
-                          {ad.name}{ad.quantity > 1 ? ` ×${ad.quantity}` : ''}
+                          {(ad.quantity || 1)}x {ad.name}
                           <button aria-label="Remove add-on" onClick={()=>removeAddon(idx, ai)}>&times;</button>
                         </span>
                       ))}

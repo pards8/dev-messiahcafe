@@ -12,33 +12,7 @@ export default function Login(){
   const [passwordError, setPasswordError] = useState(false)
   const nav=useNavigate()
   const location = useLocation()
-  const loginWithFacebook = ()=>{
-    const apiBase = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
-    const serverOrigin = apiBase.replace(/\/?api\/?$/, '');
-    window.location.href = `${serverOrigin}/auth/facebook`;
-  }
-  // Handle fbToken roundtrip from server OAuth callback
-  useEffect(()=>{
-    const qs = new URLSearchParams(location.search)
-    const fbToken = qs.get('fbToken')
-    if (!fbToken) return
-    ;(async()=>{
-      try{
-        // Optimistically store the token and fetch /auth/me to get user profile
-        Auth.save(fbToken, { id:'', name:'', email:'', role:'customer' })
-        const me = await api('/auth/me', { auth:true })
-        if (me && me.user){
-          Auth.save(fbToken, { id: me.user.id || me.user._id, name: me.user.name, email: me.user.email, role: me.user.role || 'customer', photo: me.user.photo || null })
-          joinUserRoom(me.user.id || me.user._id)
-          window.history.replaceState({}, '', '/login')
-          return nav('/menu')
-        }
-      } catch (e) {
-        Auth.clear()
-        if (window.__APP_TOAST) window.__APP_TOAST({ title:'Facebook login failed', body:e.message || 'Try again.', type:'danger' })
-      }
-    })()
-  }, [location.search])
+  // Facebook / phone OTP flows removed – only email/password login remains.
     const submit=async(e)=>{
       e.preventDefault()
       setLoading(true); setMsg('')
@@ -171,19 +145,6 @@ export default function Login(){
               <Link to="/register" className="btn btn-muted btn-pill btn-raised w-50 text-center">Register</Link>
             </div>
           </form>
-          <div className="or-divider" role="separator" aria-label="or"></div>
-          <div>
-            <button
-              type="button"
-              className="btn btn-facebook btn-pill btn-raised w-100"
-              onClick={loginWithFacebook}
-              title="Continue with Facebook"
-              aria-label="Continue with Facebook"
-            >
-              <i className="bi bi-facebook" aria-hidden="true"></i>
-              <span>Continue with Facebook</span>
-            </button>
-          </div>
         </div>
         <div className="auth-footer small text-muted">☕ Welcome back to Messiah Cafe!</div>
       </section>

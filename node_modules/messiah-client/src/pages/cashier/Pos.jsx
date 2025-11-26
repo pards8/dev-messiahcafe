@@ -72,6 +72,7 @@ const BilaoIcon = ({ size = 16 }) => (
 export default function Pos(){
   const [menu, setMenu] = useState([])
   const [fixedBilao, setFixedBilao] = useState([])
+  const [addonItems, setAddonItems] = useState([])
   const [bilaoItems, setBilaoItems] = useState([])
   const [bilaoConfig, setBilaoConfig] = useState(null)
   const [search, setSearch] = useState('')
@@ -91,19 +92,23 @@ export default function Pos(){
   const [builder, setBuilder] = useState({ size:'Large', picked:[] })
   const [pendingItem, setPendingItem] = useState(null)
   const [showItemModal, setShowItemModal] = useState(false)
+  const [cashGiven, setCashGiven] = useState('')
 
-  // Load menu and bilao
+  // Load menu, bilao, and global add-ons
   useEffect(()=>{
     let active = true
     const load = async ()=>{
       try{
-        const [m, fixed] = await Promise.all([
+        const [m, fixed, addonsRes] = await Promise.all([
           api('/menu/public'),
-          api('/fixed-bilao/public')
+          api('/fixed-bilao/public'),
+          api('/addons/public').catch(()=>({ items: [] }))
         ])
         if (!active) return
         setMenu(Array.isArray(m)? m : [])
         setFixedBilao(Array.isArray(fixed)? fixed : [])
+        const addItems = Array.isArray(addonsRes?.items) ? addonsRes.items.filter(i => i && i.active !== false) : []
+        setAddonItems(addItems)
       }catch{}
     }
     load()
@@ -116,13 +121,14 @@ export default function Pos(){
 
   const categories = useMemo(()=>{
     const cats = Array.from(new Set((menu||[]).map(i=> i.category).filter(Boolean)))
-    return ['All', ...cats, 'Bilao', 'Boodle Fight']
+    return ['All', ...cats, 'Add-ons', 'Bilao', 'Boodle Fight']
   },[menu])
 
   const sideCategories = useMemo(()=>{
     const iconFor = (c)=>{
       const n = String(c||'').toLowerCase()
       if (c==='All') return 'bi-grid-3x3-gap';
+      if (c==='Add-ons') return 'bi-plus-circle';
       if (c==='Bilao' || n.includes('bilao')) return 'custom-bilao-svg';
       if (c==='Boodle Fight' || n.includes('boodle')) return 'custom-bilao-svg';
       if (n.includes('burger')) return 'bi-basket';
@@ -138,7 +144,7 @@ export default function Pos(){
     return categories.map(c => ({ 
       key:c, 
       label: c==='All' ? 'All Menu' : c, 
-      tab: (c==='Bilao' || c==='Boodle Fight') ? (c==='Bilao' ? 'bilao' : 'boodle') : 'menu', 
+      tab: (c==='Bilao' || c==='Boodle Fight') ? (c==='Bilao' ? 'bilao' : 'boodle') : (c==='Add-ons' ? 'addons' : 'menu'), 
       icon: iconFor(c) 
     }))
   },[categories])
@@ -171,17 +177,36 @@ export default function Pos(){
   const currentListTitle = useMemo(()=>{
     if (tab === 'bilao') return 'Bilao';
     if (tab === 'boodle') return 'Boodle Fight';
+    if (tab === 'addons') return 'Add-ons';
     if (category === 'All') return 'All Menu';
     return category || 'Menu';
   }, [tab, category])
 
   const subtotal = useMemo(()=> cart.reduce((s,i)=> s + Number(i.lineTotal ?? ((Number(i.price||0)+Number(i.unitAddonsTotal||0))*Number(i.quantity||1))), 0), [cart])
+  const cashChange = useMemo(()=> {
+    const amt = Number(String(cashGiven || '').replace(/[^0-9.]/g,''))
+    if (!isFinite(amt)) return 0
+    const diff = amt - subtotal
+    return diff > 0 ? diff : 0
+  }, [cashGiven, subtotal])
 
   const addItem = (item)=>{ setPendingItem(item); setShowItemModal(true) }
   const confirmAddItem = (line)=>{
     setCart(prev => [...prev, line])
     setShowItemModal(false); setPendingItem(null)
     try { if (window.__APP_TOAST) window.__APP_TOAST({ title:'Added', body:`${line.quantity}× ${line.name} added`, type:'success' }) } catch {}
+  }
+  const addAddonItem = (addon) => {
+    const price = Number(addon.price || 0)
+    setCart(prev => [...prev, {
+      name: addon.name,
+      quantity: 1,
+      price,
+      unitAddonsTotal: 0,
+      addons: [],
+      lineTotal: price
+    }])
+    try { if (window.__APP_TOAST) window.__APP_TOAST({ title:'Added', body:`1× ${addon.name} added`, type:'success' }) } catch {}
   }
   const addFixedBilao = (item, selectedSize) => {
     const sizeData = item.sizes.find(s => s.size === selectedSize)
@@ -298,12 +323,23 @@ export default function Pos(){
           <div className="pos-catalog" style={{display:'flex', gap:12}}>
             <aside className="pos-sidecats" style={{width:180, flex:'0 0 180px'}}>
               {sideCategories.map(c => {
-                const active = (c.tab==='bilao' && tab==='bilao') || (c.tab==='boodle' && tab==='boodle') || (c.tab==='menu' && tab==='menu' && ((c.key==='All' && category==='All') || category===c.key))
+                const active =
+                  (c.tab === 'bilao' && tab === 'bilao') ||
+                  (c.tab === 'boodle' && tab === 'boodle') ||
+                  (c.tab === 'addons' && tab === 'addons') ||
+                  (c.tab === 'menu' && tab === 'menu' && ((c.key === 'All' && category === 'All') || category === c.key));
                 return (
                   <button key={c.key} className={`pos-sidecat ${active? 'active':''}`} onClick={()=>{ 
-                    if (c.tab==='bilao') setTab('bilao')
-                    else if (c.tab==='boodle') setTab('boodle')
-                    else { setTab('menu'); setCategory(c.key) }
+                    if (c.tab === 'bilao') {
+                      setTab('bilao');
+                    } else if (c.tab === 'boodle') {
+                      setTab('boodle');
+                    } else if (c.tab === 'addons') {
+                      setTab('addons');
+                    } else {
+                      setTab('menu');
+                      setCategory(c.key);
+                    }
                   }}>
                     <span className="pos-sidecat-icon">{renderCatIcon(c.key, c.icon)}</span>
                     <span>{c.label}</span>
@@ -368,6 +404,33 @@ export default function Pos(){
                       </div>
                     </div>
                   ))}
+                </div>
+              ) : tab==='addons' ? (
+                <div className="grid pos-grid" style={{display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(220px, 1fr))', gap:10}}>
+                  {addonItems
+                    .filter(a => {
+                      const q = search.trim().toLowerCase()
+                      if (!q) return true
+                      return (a.name || '').toLowerCase().includes(q)
+                    })
+                    .map((addon, idx) => (
+                      <div key={`${addon.name}-${idx}`} className="card pos-card fade-in" style={{display:'flex', flexDirection:'column'}}>
+                        <div style={{height:140,display:'grid',placeItems:'center',background:'#f3f4f6',color:'#9ca3af',borderRadius:6}}>
+                          <i className="bi bi-plus-circle" style={{fontSize:'28px'}}></i>
+                        </div>
+                        <div style={{padding:10,flex:1}}>
+                          <div style={{fontWeight:800}}>{addon.name}</div>
+                          <div className="small text-muted">Add-on</div>
+                          <div style={{marginTop:8,fontWeight:700}}>₱{Number(addon.price||0).toFixed(2)}</div>
+                        </div>
+                        <div style={{padding:10}}>
+                          <button className="btn btn-primary w-100 jiggle-once" onClick={()=> addAddonItem(addon)}>Add item</button>
+                        </div>
+                      </div>
+                    ))}
+                  {addonItems.length === 0 && (
+                    <div className="text-muted" style={{gridColumn:'1 / -1'}}>No add-ons configured.</div>
+                  )}
                 </div>
               ) : (
                 <div style={{padding:40, textAlign:'center', color:'#6b7280'}}>
@@ -459,6 +522,25 @@ export default function Pos(){
                 </button>
               </div>
             </div>
+            {payment === 'cod' && (
+              <div className="form-row mb-2" style={{marginTop:6}}>
+                <label className="me-2" style={{fontSize:12,fontWeight:600}}>Cash Received</label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  className="form-control"
+                  placeholder="Enter cash amount"
+                  value={cashGiven}
+                  onChange={e=> {
+                    const v = e.target.value.replace(/[^0-9.]/g,'')
+                    setCashGiven(v)
+                  }}
+                />
+                <div className="small text-muted mt-1">
+                  Change: <strong>₱{cashChange.toFixed(2)}</strong>
+                </div>
+              </div>
+            )}
             <button className="btn btn-primary w-100 mt-2" disabled={placing || cart.length===0 || !customerName.trim()} onClick={placeOrder}>
               {placing ? 'Placing…' : 'Place Order'}
             </button>

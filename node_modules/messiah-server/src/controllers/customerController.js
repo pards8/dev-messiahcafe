@@ -187,7 +187,8 @@ export const changePassword = async (req, res) => {
     // Verify current password
     const isCurrentPasswordValid = await user.comparePassword(currentPassword);
     if (!isCurrentPasswordValid) {
-      return res.status(401).json({ message: 'Current password is incorrect' });
+      // Use 400 so the client does not treat this as an auth error and force logout
+      return res.status(400).json({ message: 'Current password is incorrect' });
     }
     
     // Check if new password is same as current

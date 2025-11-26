@@ -12,6 +12,24 @@ const COLUMNS = [
   { key:'Delivered', color:'#6b7280' },
 ]
 
+// Normalize add-ons into objects with name and quantity for consistent admin display.
+const parseAddons = (raw) => {
+  if (!Array.isArray(raw)) return []
+  return raw.map(ad => {
+    if (typeof ad === 'string') {
+      // Support "2x extra cheese" style strings
+      const m = ad.match(/^\s*(\d+)\s*x\s+(.+)$/i)
+      if (m) {
+        return { name: m[2], quantity: Number(m[1]) || 1 }
+      }
+      return { name: ad, quantity: 1 }
+    }
+    const name = ad.name || ''
+    const qty = ad.quantity || 1
+    return { name, quantity: qty }
+  }).filter(a => a.name)
+}
+
 function timeSince(ts){
   const s = Math.floor((Date.now()-new Date(ts).getTime())/1000)
   if (s<60) return `${s}s ago`
@@ -278,7 +296,13 @@ export default function Orders(){
     }
 
     return (
-      <div className={`olist ${simplified ? 'olist-slim' : ''} ${statusKey==='Pending' ? 'olist-pending' : ''}`}>
+      <div
+        className={`olist ${simplified ? 'olist-slim' : ''} ${statusKey==='Pending' ? 'olist-pending' : ''}`}
+        style={{
+          maxHeight: 540, // roughly 10 table rows before scrolling
+          overflowY: 'auto'
+        }}
+      >
         <div className="olist-row olist-head">
           <div className="olist-cell id">Order</div>
           <div className="olist-cell method">Method</div>
@@ -416,16 +440,20 @@ export default function Orders(){
                                   : `Good for ${i.fixedBilao.minPeople} to ${i.fixedBilao.maxPeople} people`}
                               </div>
                             )}
-                            {!isBilao && (() => {
-                              // Support both old format (array of strings) and new format (array of objects with quantities)
-                              const addons = Array.isArray(i.addons) ? i.addons : []
-                              if (addons.length === 0) return null
-                              const addonsList = addons.map(ad => {
-                                if (typeof ad === 'string') return ad
-                                return `${ad.name}${ad.quantity > 1 ? ` ×${ad.quantity}` : ''}`
-                              })
+                          {!isBilao && (() => {
+                              const addonsObjs = parseAddons(i.addons || [])
+                              if (addonsObjs.length === 0) return null
                               return (
-                                <div className="text-muted small">Add-ons: {addonsList.join(', ')}</div>
+                                <div className="text-muted small">
+                                  <div style={{fontWeight:600}}>Add-ons:</div>
+                                  <ul style={{margin:'2px 0 0', paddingLeft:'1.1rem'}}>
+                                    {addonsObjs.map((ad, aidx) => (
+                                      <li key={aidx}>
+                                        {ad.quantity > 1 ? `${ad.quantity}x ${ad.name}` : ad.name}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
                               )
                             })()}
                           </div>
@@ -435,7 +463,20 @@ export default function Orders(){
                               <div className="oc-price-sub">+₱{Number(i.unitAddonsTotal||0).toFixed(2)} add-ons</div>
                             )}
                           </div>
-                          <div className="oc-cell qty">{i.quantity}</div>
+                          <div className="oc-cell qty">
+                            <div>{i.quantity}</div>
+                            {(() => {
+                              const addonsObjs = parseAddons(i.addons || [])
+                              if (addonsObjs.length === 0) return null
+                              return (
+                                <ul className="mb-0 mt-1" style={{paddingLeft:0, listStyle:'none', fontSize:'0.75rem', color:'#6b7280'}}>
+                                  {addonsObjs.map((ad, aidx) => (
+                                    <li key={aidx}>{ad.quantity}x</li>
+                                  ))}
+                                </ul>
+                              )
+                            })()}
+                          </div>
                         </div>
                       )
                     })}
@@ -701,15 +742,19 @@ export default function Orders(){
                           </div>
                         )}
                         {!isBilao && (() => {
-                          // Support both old format (array of strings) and new format (array of objects with quantities)
-                          const addons = Array.isArray(i.addons) ? i.addons : []
-                          if (addons.length === 0) return null
-                          const addonsList = addons.map(ad => {
-                            if (typeof ad === 'string') return ad
-                            return `${ad.name}${ad.quantity > 1 ? ` ×${ad.quantity}` : ''}`
-                          })
+                          const addonsObjs = parseAddons(i.addons || [])
+                          if (addonsObjs.length === 0) return null
                           return (
-                            <div className="om-addonline text-muted small">Add-ons: {addonsList.join(', ')}</div>
+                            <div className="om-addonline text-muted small">
+                              <div style={{fontWeight:600}}>Add-ons:</div>
+                              <ul style={{margin:'2px 0 0', paddingLeft:'1.1rem'}}>
+                                {addonsObjs.map((ad, aidx) => (
+                                  <li key={aidx}>
+                                    {ad.quantity > 1 ? `${ad.quantity}x ${ad.name}` : ad.name}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
                           )
                         })()}
                       </div>
@@ -719,7 +764,20 @@ export default function Orders(){
                           <div className="oc-price-sub">+₱{Number(i.unitAddonsTotal||0).toFixed(2)} add-ons</div>
                         )}
                       </div>
-                      <div className="oc-cell qty">{i.quantity}</div>
+                      <div className="oc-cell qty">
+                        <div>{i.quantity}</div>
+                        {(() => {
+                          const addonsObjs = parseAddons(i.addons || [])
+                          if (addonsObjs.length === 0) return null
+                          return (
+                            <ul className="mb-0 mt-1" style={{paddingLeft:0, listStyle:'none', fontSize:'0.75rem', color:'#6b7280'}}>
+                              {addonsObjs.map((ad, aidx) => (
+                                <li key={aidx}>{ad.quantity}x</li>
+                              ))}
+                            </ul>
+                          )
+                        })()}
+                      </div>
                     </div>
                   )
                 })}
@@ -866,7 +924,14 @@ export default function Orders(){
                             )}
                             {!isBilao && Array.isArray(item.addons) && item.addons.length > 0 && (
                               <div style={{fontSize:'11px', color:'#6b7280', marginTop:'2px'}}>
-                                Add-ons: {item.addons.map(ad => typeof ad === 'string' ? ad : ad.name).join(', ')}
+                                <div style={{fontWeight:600}}>Add-ons:</div>
+                                <ul style={{margin:'2px 0 0', paddingLeft:'1.1rem'}}>
+                                  {parseAddons(item.addons).map((ad, aidx) => (
+                                    <li key={aidx}>
+                                      {ad.quantity > 1 ? `${ad.quantity}x ${ad.name}` : ad.name}
+                                    </li>
+                                  ))}
+                                </ul>
                               </div>
                             )}
                           </div>

@@ -11,6 +11,7 @@ router.post('/verify-otp', verifyOTP);
 router.post('/check-email', checkEmail);
 router.post('/login', login);
 router.post('/admin/login', adminBasicAuth, adminLogin);
+// Legacy Facebook login endpoint (no longer used by the client)
 router.post('/facebook', facebookLogin);
 router.post('/resend', resendVerification);
 router.post('/resend-otp', resendOTP);

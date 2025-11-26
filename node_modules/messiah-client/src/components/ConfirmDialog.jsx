@@ -15,6 +15,8 @@ export default function ConfirmDialog({
   square = true,
   children,
   compact = false, // new: mobile-friendly compact mode
+  confirmIcon, // optional icon class for confirm button (e.g., "bi bi-exclamation-triangle")
+  cancelIcon,  // optional icon class for cancel button
 }){
   useEffect(()=>{
     if (!open) return
@@ -48,8 +50,14 @@ export default function ConfirmDialog({
           ) : null}
         </div>
         <div className="modal-actions">
-          <button className="btn btn-secondary" onClick={()=> onCancel?.()} disabled={disabled}>{cancelText}</button>
-          <button className={`btn ${btnClass}`} onClick={()=> onConfirm?.()} disabled={disabled}>{confirmText}</button>
+          <button className="btn btn-secondary" onClick={()=> onCancel?.()} disabled={disabled}>
+            {cancelIcon && <i className={`${cancelIcon} me-1`}></i>}
+            {cancelText}
+          </button>
+          <button className={`btn ${btnClass}`} onClick={()=> onConfirm?.()} disabled={disabled}>
+            {confirmIcon && <i className={`${confirmIcon} me-1`}></i>}
+            {confirmText}
+          </button>
         </div>
       </div>
     </div>

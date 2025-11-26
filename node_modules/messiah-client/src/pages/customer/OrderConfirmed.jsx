@@ -60,7 +60,28 @@ export default function OrderConfirmed(){
                         </ul>
                       )}
                       {Array.isArray(i.addons) && i.addons.length>0 && (
-                        <div style={{marginTop:4, color:'#374151', fontSize:13}}>Add-ons: {i.addons.join(', ')}</div>
+                        <div style={{marginTop:4, color:'#374151', fontSize:13}}>
+                          <div style={{fontWeight:600}}>Add-ons:</div>
+                          <ul style={{margin:'2px 0 0', paddingLeft:'1.1rem'}}>
+                            {i.addons.map((ad, aidx) => {
+                              // Support both old string format and new object format with quantity
+                              if (typeof ad === 'string') {
+                                return (
+                                  <li key={aidx}>
+                                    {ad}
+                                  </li>
+                                )
+                              }
+                              const qty = ad.quantity || 1
+                              const name = ad.name || ''
+                              return (
+                                <li key={aidx}>
+                                  {qty > 1 ? `${qty}x ${name}` : name}
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        </div>
                       )}
                     </li>
                   )

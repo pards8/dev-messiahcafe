@@ -13,6 +13,8 @@ export default function Settings(){
   const [touched,setTouched]=useState({});
   const fileRef = useRef(null);
   const [uploading, setUploading] = useState(false);
+  const [saveAlertOpen, setSaveAlertOpen] = useState(false);
+  const [saveAlertLines, setSaveAlertLines] = useState([]);
   // Delivery riders management
   const [riders, setRiders] = useState([]);
   const [riderForm, setRiderForm] = useState({ name: '', username: '', password: '' });
@@ -71,6 +73,21 @@ export default function Settings(){
     if(Object.keys(validation).length){ setErr('Fix validation errors'); return; }
     setSaving(true); setErr(''); setMsg('');
     try{
+      // Build a small summary of what changed
+      const changes = [];
+      if (initial) {
+        if (form.adminUsername !== initial.adminUsername) changes.push('Admin username updated');
+        if (form.cashierUsername !== initial.cashierUsername) changes.push('Cashier username updated');
+        if (form.deliveryUsername !== initial.deliveryUsername) changes.push('Delivery username updated');
+        if (form.gcashNumber !== initial.gcashNumber) changes.push('GCash number updated');
+        if (form.gcashQrUrl !== initial.gcashQrUrl) changes.push('GCash QR updated');
+        if (form.defaultDeliveryMinutes !== initial.defaultDeliveryMinutes) changes.push('Default delivery time updated');
+        if (form.deliveryFee !== initial.deliveryFee) changes.push('Delivery fee updated');
+      }
+      if (pwd) changes.push('Admin password changed');
+      if (form.cashierPassword) changes.push('Cashier password changed');
+      if (form.deliveryPassword) changes.push('Delivery password changed');
+
       const payload={
         adminUsername: form.adminUsername,
         cashierUsername: form.cashierUsername,
@@ -85,6 +102,8 @@ export default function Settings(){
       if(form.deliveryPassword) payload.deliveryPassword = form.deliveryPassword;
       await api('/settings',{method:'PUT',auth:true,body:payload});
       setMsg('Saved'); setPwd(''); setInitial(form);
+      setSaveAlertLines(changes.length ? changes : ['Settings updated successfully.']);
+      setSaveAlertOpen(true);
     }catch(e){ setErr(e.message||'Save failed'); }
     finally{ setSaving(false); }
   };
@@ -176,21 +195,36 @@ export default function Settings(){
       <div className="page-subtext">Manage admin account details, payment setup, and default order settings.</div>
       <div className="settings-card">
         <div className="settings-section">
-          <div className="set-field">
-            <label className="set-label">Admin Username</label>
-            <div className="set-icon-wrap">
-              <span className="set-icon"><i className="bi bi-person-circle"></i></span>
-              <input className={`set-input ${touched.adminUsername && validation.adminUsername?'has-error':''}`} placeholder="e.g. cafeadmin" value={form.adminUsername} onChange={e=>onChange('adminUsername',e.target.value)} />
+          <div className="set-inline-row">
+            <div className="set-field set-small" style={{flex:1}}>
+              <label className="set-label">Admin Username</label>
+              <div className="set-icon-wrap">
+                <span className="set-icon"><i className="bi bi-person-circle"></i></span>
+                <input
+                  className={`set-input ${touched.adminUsername && validation.adminUsername ? 'has-error' : ''}`}
+                  placeholder="e.g. cafeadmin"
+                  value={form.adminUsername}
+                  onChange={e=>onChange('adminUsername',e.target.value)}
+                />
+              </div>
+              {touched.adminUsername && validation.adminUsername && (
+                <span className="set-help" style={{color:'#b91c1c'}}>{validation.adminUsername}</span>
+              )}
             </div>
-            {touched.adminUsername && validation.adminUsername && <span className="set-help" style={{color:'#b91c1c'}}>{validation.adminUsername}</span>}
-          </div>
-          <div className="set-field">
-            <label className="set-label">New Password</label>
-            <div className="set-icon-wrap">
-              <span className="set-icon"><i className="bi bi-shield-lock"></i></span>
-              <input className="set-input" type="password" placeholder="Leave blank to keep" value={pwd} onChange={e=>{setPwd(e.target.value); setMsg(''); setErr('');}} />
+            <div className="set-field set-small" style={{flex:1}}>
+              <label className="set-label">New Password</label>
+              <div className="set-icon-wrap">
+                <span className="set-icon"><i className="bi bi-shield-lock"></i></span>
+                <input
+                  className="set-input"
+                  type="password"
+                  placeholder="Leave blank to keep"
+                  value={pwd}
+                  onChange={e=>{setPwd(e.target.value); setMsg(''); setErr('');}}
+                />
+              </div>
+              <span className="set-help">8+ chars recommended</span>
             </div>
-            <span className="set-help">8+ chars recommended</span>
           </div>
           <hr className="set-divider" />
           <div className="settings-subcard">
@@ -376,6 +410,41 @@ export default function Settings(){
           {!err && msg && <div className="settings-toast ok">{msg}</div>}
         </div>
       </div>
+
+      {/* Small alert modal for saved changes */}
+      {saveAlertOpen && (
+        <div className="modal-overlay" onClick={()=> setSaveAlertOpen(false)}>
+          <div
+            className="modal modal-centered modal-sm modal-square modal-compact"
+            onClick={(e)=> e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-saved-title"
+          >
+            <div className="modal-header">
+              <div className="modal-title" id="settings-saved-title">Changes saved</div>
+              <button className="modal-close" onClick={()=> setSaveAlertOpen(false)} aria-label="Close">×</button>
+            </div>
+            <div className="modal-body">
+              <div style={{fontSize:13, color:'#374151', marginBottom:6}}>
+                Your admin settings have been updated.
+              </div>
+              {Array.isArray(saveAlertLines) && saveAlertLines.length > 0 && (
+                <ul style={{margin:0, paddingLeft:'1.1rem', fontSize:12, color:'#6b7280'}}>
+                  {saveAlertLines.map((line, idx)=>(
+                    <li key={idx}>{line}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className="modal-actions" style={{justifyContent:'flex-end'}}>
+              <button className="btn btn-primary btn-sm" type="button" onClick={()=> setSaveAlertOpen(false)}>
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Rider Modal */}
       {showRiderModal && (

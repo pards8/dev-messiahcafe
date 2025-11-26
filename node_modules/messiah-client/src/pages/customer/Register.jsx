@@ -17,11 +17,6 @@ export default function Register(){
   const [otpLoading, setOtpLoading] = useState(false)
   const [devOtpCode, setDevOtpCode] = useState('')
   const nav = useNavigate()
-  const loginWithFacebook = ()=>{
-    const apiBase = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
-    const serverOrigin = apiBase.replace(/\/?api\/?$/, '');
-    window.location.href = `${serverOrigin}/auth/facebook`;
-  }
 
   // Cooldown tick
   useEffect(()=>{
@@ -150,7 +145,7 @@ export default function Register(){
       </section>
     )
   }
-  
+
   return (
     <section className="login-hero page-in">
       <div className="login-card pop-in auth-card">
@@ -216,19 +211,6 @@ export default function Register(){
             <Link to="/login" className="small text-muted text-decoration-none">Already have an Account</Link>
           </div>
         </form>
-        <div className="or-divider" role="separator" aria-label="or"></div>
-        <div>
-          <button
-            type="button"
-            className="btn btn-facebook btn-pill btn-raised w-100"
-            onClick={loginWithFacebook}
-            title="Continue with Facebook"
-            aria-label="Continue with Facebook"
-          >
-            <i className="bi bi-facebook" aria-hidden="true"></i>
-            <span>Continue with Facebook</span>
-          </button>
-        </div>
       </div>
       <div className="auth-footer small text-muted">☕ Create your account and enjoy!</div>
     </section>

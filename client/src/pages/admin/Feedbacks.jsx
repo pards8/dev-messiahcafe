@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
-import { api } from '../../lib/api';
+import { api, Auth } from '../../lib/api';
 import { getOrderCode } from '../../lib/orderHelpers'
 import { getSocket, joinAdminRoom } from '../../lib/socket';
 import RatingStars from '../../components/RatingStars.jsx';
@@ -131,28 +131,56 @@ export default function Feedbacks(){
     setDateRangeOpen(false);
   };
 
+  const generateInsight = async () => {
+    if (aiBusy) return;
+    setAiBusy(true);
+    setAiOpen(true);
+    setAiText('Generating insight…');
+    try {
+      const token = Auth.tokenFor('admin');
+      if (!token) {
+        setAiText('Admin login required. Please open Admin Login and sign in again.');
+        return;
+      }
+      const res = await fetch('/api/feedbacks/ai-summary?limit=120', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = data?.message || `Failed to generate insight (HTTP ${res.status})`;
+        if (res.status === 429) {
+          setAiText(`${msg}\n\nRate limit reached. Please wait ~30 seconds before trying again.`);
+        } else if (res.status === 401 || res.status === 403) {
+          setAiText('Admin session expired or invalid. Please log in again from the Admin Login page.');
+        } else {
+          const hint = data?.hint ? `\n\nHint: ${data.hint}` : '';
+          setAiText(msg + hint);
+        }
+        return;
+      }
+      setAiText(data?.summary || 'No insight generated.');
+    } catch (e) {
+      const msg = e?.message || 'Failed to generate insight.';
+      setAiText(msg);
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
   return (
     <div className="fb-page">
       <div className="fb-header">
         <div style={{display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:16, marginBottom:8}}>
           <h1 style={{margin:0}}>Customer Feedback</h1>
-          <button className="btn btn-primary" onClick={async()=>{
-            if (aiBusy) return;
-            setAiBusy(true); setAiOpen(true); setAiText('Generating insight…')
-            try{
-              const r = await api('/feedbacks/ai-summary?limit=120', { auth:true })
-              setAiText(r?.summary || 'No insight generated.')
-            }catch(e){
-              const msg = e?.message || 'Failed to generate insight.';
-              // Distinguish rate limit explicitly
-              if (e?.status === 429) {
-                setAiText(`${msg}\n\nRate limit reached. Please wait ~30s before trying again. Cached insights will appear automatically when available.`);
-              } else {
-                setAiText(msg);
-              }
-            }
-            finally{ setAiBusy(false) }
-          }} disabled={aiBusy} style={{display:'flex', alignItems:'center', gap:8}}>
+          <button
+            className="btn btn-primary"
+            onClick={generateInsight}
+            disabled={aiBusy}
+            style={{display:'flex', alignItems:'center', gap:8}}
+          >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{flexShrink:0}}>
               <path 
                 fill="none" 

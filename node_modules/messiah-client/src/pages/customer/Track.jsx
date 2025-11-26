@@ -8,6 +8,14 @@ import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import '../../customer-menu.css'
 import OrderStatusStepper from '../../components/OrderStatusStepper'
 
+const CANCEL_PRESETS = [
+  'Change of mind',
+  'Ordered by mistake',
+  'Found a better option',
+  'Need to change delivery time or address',
+  'Incorrect items selected'
+]
+
 export default function Track(){
   const { id: idParam } = useParams()
   const location = useLocation()
@@ -414,6 +422,32 @@ export default function Track(){
             </div>
             <div className="modal-body" style={{ display:'block' }}>
               <div style={{color:'#374151', marginBottom: 6}}>Please provide a brief reason for canceling your order.</div>
+              <div style={{marginBottom:6, fontSize:12, color:'#4b5563', fontWeight:600}}>Choose a reason:</div>
+              <select
+                style={{
+                  width:'100%',
+                  marginBottom:10,
+                  padding:'8px 10px',
+                  borderRadius:12,
+                  border: cancelInvalid ? '2px solid #f97373' : '1px solid #e5e7eb',
+                  fontSize:13,
+                  outline:'none'
+                }}
+                defaultValue=""
+                onChange={(e)=>{
+                  const val = e.target.value;
+                  if (val && cancelReasonRef.current) {
+                    cancelReasonRef.current.value = val;
+                    cancelReasonRef.current.focus();
+                  }
+                  setCancelInvalid(false);
+                }}
+              >
+                <option value="">Select a reason…</option>
+                {CANCEL_PRESETS.map(reason => (
+                  <option key={reason} value={reason}>{reason}</option>
+                ))}
+              </select>
               <label htmlFor="cancel-reason" className="ro-label" style={{ margin: '0 0 4px 0', display:'block' }}>Reason (required)</label>
               <textarea
                 id="cancel-reason"

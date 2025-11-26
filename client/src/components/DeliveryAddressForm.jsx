@@ -207,7 +207,8 @@ export default function DeliveryAddressForm({
   onSaved,
   saveEndpoint = '/customers/address',
   height = 320,
-  title = 'Pin Your Delivery Location'
+  title = 'Pin Your Delivery Location',
+  onCancel
 }) {
   // Use cafe coordinates as center, customer location for routing
   const [latlng, setLatlng] = useState(initialValue?.coords || CAFE_COORDS);
@@ -352,7 +353,19 @@ export default function DeliveryAddressForm({
       </div>
       {error && <div className="addr-error">{error}</div>}
       <div className="addr-actions">
-        <button type="submit" disabled={saving} className="addr-save-btn">{saving? 'Saving...' : 'Save Address'}</button>
+        {onCancel && (
+          <button
+            type="button"
+            className="addr-cancel-btn"
+            onClick={onCancel}
+            disabled={saving}
+          >
+            Cancel
+          </button>
+        )}
+        <button type="submit" disabled={saving} className="addr-save-btn">
+          {saving? 'Saving...' : 'Save Address'}
+        </button>
       </div>
     </form>
   );

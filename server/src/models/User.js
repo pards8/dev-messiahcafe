@@ -5,7 +5,6 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true, lowercase: true },
   passwordHash: { type: String, required: true },
-  facebookId: { type: String, unique: true, sparse: true },
   phoneNumber: { type: String, validate: {
     validator: v => !v || /^\d{11}$/.test(v),
     message: 'Phone number must be exactly 11 digits'

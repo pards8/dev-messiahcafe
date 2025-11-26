@@ -249,9 +249,13 @@ export default function Cart(){
         }
         if (i.bilao) base.bilao = i.bilao
         if (i.fixedBilao) base.fixedBilao = i.fixedBilao
-        // Send as array of strings for backward compatibility with backend
+        // Send as array of display strings; include quantity prefix when > 1 so
+        // order tracking / confirmation screens can show "2x extra cheese"
         if (normalizedAddons.length > 0) {
-          base.addons = normalizedAddons.map(ad => ad.name)
+          base.addons = normalizedAddons.map(ad => {
+            const qty = ad.quantity || 1
+            return qty > 1 ? `${qty}x ${ad.name}` : ad.name
+          })
         }
         return base
       })
@@ -293,7 +297,14 @@ export default function Cart(){
                 if (normalizedAddons.length > 0) {
                   return (
                     <div className="ck-item-addons" style={{marginTop:4, fontSize:'0.85rem', color:'#6b7280'}}>
-                      Add-ons: {normalizedAddons.map(ad => `${ad.name}${ad.quantity > 1 ? ` ×${ad.quantity}` : ''}`).join(', ')}
+                      <div style={{fontWeight:600}}>Add-ons:</div>
+                      <ul style={{margin:'2px 0 0', paddingLeft:'1.1rem'}}>
+                        {normalizedAddons.map((ad, ai) => (
+                          <li key={ai}>
+                            {ad.quantity && ad.quantity > 1 ? `${ad.quantity}x ${ad.name}` : ad.name}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   )
                 }
@@ -317,7 +328,7 @@ export default function Cart(){
                       <div style={{fontSize:'0.9rem', fontWeight:600}}>₱{Number(line).toFixed(2)}</div>
                       {unitAddonsTotal > 0 && (
                         <div style={{fontSize:'0.75rem', color:'#6b7280', marginTop:2}}>
-                          ₱{basePrice.toFixed(2)} + ₱{unitAddonsTotal.toFixed(2)} add-ons × {itemQty}
+                          ₱{basePrice.toFixed(2)} + ₱{unitAddonsTotal.toFixed(2)} add-ons
                         </div>
                       )}
                     </div>
@@ -431,6 +442,10 @@ export default function Cart(){
                     api('/customers/addresses', { auth:true })
                       .then(r=>{ setAddresses(Array.isArray(r?.addresses)? r.addresses : []) })
                       .catch(()=>{})
+                  }}
+                  onCancel={()=>{
+                    setShowAddressForm(false)
+                    setSavedAddressObj(null)
                   }}
                   // saveEndpoint can be adapted once backend exists; currently will try and may fail silently if 404
                   saveEndpoint="/customers/address"

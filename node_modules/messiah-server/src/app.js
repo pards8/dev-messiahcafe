@@ -21,12 +21,8 @@ import geoRoutes from './routes/geo.js';
 import deliveriesRoutes from './routes/deliveries.js';
 import deliveryRidersRoutes from './routes/deliveryRiders.js';
 import uploadRoutes from './routes/upload.js';
-import webhookRoutes from './routes/webhooks.js';
 import session from 'express-session';
 import MongoStore from 'connect-mongo';
-import passport from 'passport';
-import './auth/passport.js';
-import oauthRoutes from './routes/passportAuth.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
@@ -61,16 +57,13 @@ if (isDev) {
   }));
 }
 
-// Webhook routes MUST be before express.json() to get raw body for signature verification
-app.use('/api/webhooks', webhookRoutes);
-
-// Now apply JSON parsing for all other routes
+// Apply JSON parsing for all routes
 app.use(express.json());
 app.use(morgan('dev'));
 // Static uploads folder removed - now using Cloudinary for all image uploads
 // app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads')));
 
-// Sessions (stored in MongoDB) for Passport
+// Sessions (stored in MongoDB)
 app.use(session({
 	secret: process.env.SESSION_SECRET || 'change_me',
 	resave: false,
@@ -82,17 +75,11 @@ app.use(session({
 	}
 }));
 
-app.use(passport.initialize());
-app.use(passport.session());
-
 app.get('/api/health', (req, res) => res.json({
 	ok: true,
 	env: process.env.NODE_ENV || 'development',
 	geminiConfigured: !!process.env.GEMINI_API_KEY
 }));
-
-// OAuth routes (no /api prefix)
-app.use(oauthRoutes);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/menu', menuRoutes);

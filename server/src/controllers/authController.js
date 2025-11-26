@@ -314,42 +314,7 @@ export const resendVerification = async (req, res) => {
   }
 };
 
+// Legacy Facebook login endpoint removed – keep empty handler to avoid route errors if still called.
 export const facebookLogin = async (req, res) => {
-  try {
-    const { accessToken } = req.body || {};
-    if (!accessToken) return res.status(400).json({ message: 'Missing accessToken' });
-    // Optionally use appsecret_proof for extra security if secret present
-    const appSecret = process.env.FACEBOOK_APP_SECRET;
-    let proof = '';
-    if (appSecret) {
-      const h = crypto.createHmac('sha256', appSecret);
-      h.update(accessToken);
-      proof = `&appsecret_proof=${h.digest('hex')}`;
-    }
-    // Verify token and fetch profile
-    const profileRes = await fetch(`https://graph.facebook.com/v18.0/me?fields=id,name,email${proof}`, { headers: { Authorization: `Bearer ${accessToken}` } });
-    const profile = await profileRes.json();
-    if (!profile || profile.error || !profile.id) {
-      return res.status(401).json({ message: 'Invalid Facebook token', details: profile?.error });
-    }
-    // Find by facebookId or email
-    let user = await User.findOne({ $or: [ { facebookId: profile.id }, { email: (profile.email||'').toLowerCase() } ] });
-    if (!user) {
-      user = new User({
-        name: profile.name || 'Facebook User',
-        email: (profile.email || `${profile.id}@facebook.local`).toLowerCase(),
-        verified: true,
-        role: 'customer'
-      });
-      // set a random password to satisfy schema; not used for fb auth
-      await user.setPassword(crypto.randomBytes(12).toString('hex'));
-    }
-    user.facebookId = profile.id;
-    user.verified = true;
-    await user.save();
-  const token = signToken(user);
-  res.json({ token, user: { id: user._id, name: user.name, email: user.email, role: user.role, phoneNumber: user.phoneNumber || null, photo: user.photo || null } });
-  } catch (e) {
-    res.status(500).json({ message: 'Facebook login failed' });
-  }
+  return res.status(410).json({ message: 'Facebook login is no longer supported' });
 };

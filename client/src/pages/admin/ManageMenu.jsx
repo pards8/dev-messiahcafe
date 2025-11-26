@@ -164,7 +164,7 @@ export default function ManageMenu(){
       {activeCat === 'Add-ons' && (
         <div className="card" style={{marginTop:16, padding:16}}>
           <div className="menu-toolbar" style={{marginBottom:12, flexWrap:'wrap', gap:12}}>
-            <div style={{display:'flex',alignItems:'center',gap:8,fontWeight:700}}>Add-ons Manager</div>
+            <div style={{display:'flex',alignItems:'center',gap:8,fontWeight:700}} />
             <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
               {ADDON_SCOPES.map(scope => (
                 <button key={scope} className={`category-btn ${addonCat===scope?'active':''}`} onClick={()=> setAddonCat(scope)}>{scope}</button>

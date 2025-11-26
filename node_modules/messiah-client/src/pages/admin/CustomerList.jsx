@@ -294,19 +294,23 @@ export default function CustomerList() {
 
       <ConfirmDialog
         open={confirmOpen}
-        onClose={() => {
-          setConfirmOpen(false);
-          setCustomerToFlag(null);
-        }}
-        onConfirm={confirmToggleFlag}
         title={customerToFlag?.isFlagged ? 'Unflag Customer' : 'Flag Customer'}
         message={
           customerToFlag?.isFlagged
             ? `Are you sure you want to unflag ${customerToFlag?.name}? They will no longer be marked as a fake/bogus order customer.`
             : `Are you sure you want to flag ${customerToFlag?.name}? This customer will be marked as making fake/bogus orders. Their future orders will show a warning in the PENDING status.`
         }
-        confirmText={customerToFlag?.isFlagged ? 'Unflag' : 'Flag'}
-        confirmClass="btn-warning"
+        confirmText={customerToFlag?.isFlagged ? 'Unflag' : 'Flagged'}
+        cancelText="Cancel"
+        type="warning"
+        size="sm"
+        confirmIcon={customerToFlag?.isFlagged ? 'bi bi-check-circle' : 'bi bi-exclamation-triangle-fill'}
+        cancelIcon="bi bi-x-lg"
+        onConfirm={confirmToggleFlag}
+        onCancel={() => {
+          setConfirmOpen(false);
+          setCustomerToFlag(null);
+        }}
       />
     </div>
   );
